@@ -1,0 +1,152 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>TBR Jar</title>
+<meta name="claude:search" content="A mobile reading tracker with separate physical and digital to-be-read lists. Mark books as read and log a money deposit for each one, with a running total. A book jar or reading savings tracker.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:light-dark(#eef3f1,#0f1f1d);--card:light-dark(#fff,#172e2a);--ink:light-dark(#14302c,#e6f1ee);--mut:light-dark(#556e69,#9bb5b0);--line:light-dark(#cbd9d5,#2c4a44);--acc:light-dark(#0f6e62,#63cdb9);--on:light-dark(#fff,#08201c);--jar:#f4c95d;--jarink:#2b2205;color-scheme:light dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+:root[data-pal=mono]{--bg:light-dark(#f4f4f4,#000);--card:light-dark(#fff,#181818);--ink:light-dark(#000,#fff);--mut:light-dark(#555,#b5b5b5);--line:light-dark(#ccc,#444);--acc:light-dark(#000,#fff);--on:light-dark(#fff,#000);--jar:light-dark(#222,#eee);--jarink:light-dark(#fff,#000)}
+:root[data-pal=purple]{--bg:light-dark(#f4f0fa,#181226);--card:light-dark(#fff,#251c3a);--ink:light-dark(#28184a,#eee8fa);--mut:light-dark(#665a80,#b4a9cc);--line:light-dark(#dbd1ec,#43355f);--acc:light-dark(#6b3fb5,#b998f5);--on:light-dark(#fff,#1d1033);--jar:#5fd0c5;--jarink:#06302c}
+:root[data-pal=redblue]{--bg:light-dark(#eff3fa,#0d1526);--card:light-dark(#fff,#17223a);--ink:light-dark(#122448,#e8eefb);--mut:light-dark(#54637f,#a5b3d0);--line:light-dark(#ccd6ea,#30405f);--acc:light-dark(#1f4fb8,#8fb0ff);--on:light-dark(#fff,#0b1730);--jar:#b3202e;--jarink:#fff}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+:root[data-mode=light]{color-scheme:light}
+:root[data-mode=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:16px}
+.jar{background:var(--jar);color:var(--jarink);border-radius:12px 12px 36px 36px;padding:20px;text-align:center}
+.jar b{display:block;font-size:2.8rem;font-weight:800}
+nav{display:flex;gap:6px;margin:16px 0}
+input,button,select{font:inherit;border-radius:8px;border:1px solid var(--line);padding:10px;background:var(--card);color:var(--ink);min-width:0}
+button{cursor:pointer}
+button.on,.go{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:600}
+nav button{flex:1}
+form{display:grid;gap:8px;margin-bottom:12px}
+ul{list-style:none;padding:0;margin:0}
+li{background:var(--card);border-left:8px solid var(--acc);border-radius:6px;padding:12px;margin-bottom:8px;overflow-wrap:anywhere}
+small,p{color:var(--mut)}
+.row{display:flex;gap:6px;margin-top:8px;align-items:center}
+.row input{flex:1}
+</style>
+<main>
+<div class="jar">Reading jar<b id="total">$0.00</b><span id="count"></span></div>
+<nav id="tabs"></nav>
+<form id="add">
+<input id="t" placeholder="Book title" required aria-label="Book title">
+<input id="a" placeholder="Author (optional)" aria-label="Author">
+<button class="go" id="addBtn"></button>
+</form>
+<p id="msg" role="status">Loading your books…</p>
+<ul id="list"></ul>
+<div class="row">
+<select id="mode" aria-label="Light or dark mode"><option value="">Automatic</option><option value="light">Light</option><option value="dark">Dark</option></select>
+<select id="pal" aria-label="Color palette"><option value="">Original teal and gold</option><option value="mono">Black and white</option><option value="purple">Purple and teal</option><option value="redblue">Red and blue</option></select>
+</div>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+let books=[],tab='p',col=null,ready=false,open=null,def='1.00';
+try{def=localStorage.getItem('def')||def}catch(e){}
+for(const k of ['mode','pal']){
+  const apply=v=>document.documentElement.setAttribute('data-'+k,v);
+  try{$(k).value=localStorage.getItem(k)||''}catch(e){}
+  if($(k).selectedIndex<0)$(k).value='';
+  apply($(k).value);
+  $(k).onchange=()=>{apply($(k).value);try{localStorage.setItem(k,$(k).value)}catch(e){}};
+}
+const money=n=>'$'+n.toFixed(2);
+function el(tag,text,parent,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;parent.append(e);return e}
+function render(){
+  const read=books.filter(b=>b.r);
+  $('total').textContent=money(read.reduce((s,b)=>s+b.dep,0));
+  $('count').textContent=read.length+(read.length==1?' book read':' books read');
+  $('tabs').textContent='';
+  [['p','Physical'],['d','Digital'],['r','Read']].forEach(([k,n])=>{
+    const c=books.filter(b=>k=='r'?b.r:!b.r&&b.f==k).length;
+    el('button',n+' '+c,$('tabs'),tab==k?'on':'').onclick=()=>{tab=k;open=null;render()}});
+  $('add').hidden=tab=='r';
+  $('addBtn').textContent='Add to '+(tab=='d'?'Digital':'Physical')+' TBR';
+  const show=books.filter(b=>tab=='r'?b.r:!b.r&&b.f==tab).sort((x,y)=>(y.date||'').localeCompare(x.date||''));
+  $('list').textContent='';
+  if(ready&&!show.length)el('li',tab=='r'?'No books read yet. Finish one from a TBR list.':'This list is empty. Add your next read above.',$('list'));
+  show.forEach(b=>{
+    const li=el('li','',$('list'));
+    if(open=='e'+b.id){
+      const f=el('form','',li);
+      const field=(v,n)=>{const i=el('input','',f);i.value=v;i.placeholder=n;i.setAttribute('aria-label',n);return i};
+      const t=field(b.t,'Book title'),a=field(b.a,'Author (optional)');
+      t.required=true;
+      el('button','Save changes',f,'go');
+      const c=el('button','Cancel',f);c.type='button';c.onclick=()=>{open=null;render()};
+      f.onsubmit=e=>{e.preventDefault();const v=t.value.trim();if(!v)return t.focus();open=null;save({...b,t:v,a:a.value.trim()})};
+      return;
+    }
+    el('strong',b.t,li);
+    el('div',b.a,li);
+    if(b.r)el('small',money(b.dep)+' deposited, '+(b.f=='p'?'physical':'digital')+', finished '+b.date,li);
+    const row=el('div','',li,'row');
+    if(open==b.id){
+      row.style.flexWrap='wrap';
+      const cur=Number(b.r?b.dep:def),opts=[1,2,5,10],s=el('select','',row);s.setAttribute('aria-label','Deposit amount');
+      opts.forEach(n=>el('option',money(n),s).value=n);
+      el('option','Custom',s).value='c';
+      s.value=opts.includes(cur)?cur:'c';
+      const i=el('input','',row);i.type='number';i.min=0;i.step='0.01';i.inputMode='decimal';i.placeholder='Custom amount';i.value=cur;i.setAttribute('aria-label','Custom amount');
+      i.hidden=s.value!='c';
+      s.onchange=()=>{i.hidden=s.value!='c';if(i.hidden)i.value=s.value;else{i.value='';i.focus()}};
+      el('button','Save deposit',row,'go').onclick=()=>{
+        const v=Math.round(parseFloat(i.value)*100)/100;
+        if(!(v>=0))return i.focus();
+        def=String(v);try{localStorage.setItem('def',def)}catch(e){}
+        open=null;save({...b,r:true,dep:v,date:b.date||new Date().toLocaleDateString('en-CA')})};
+      el('button','Cancel',row).onclick=()=>{open=null;render()};
+    }else{
+      el('button',b.r?'Edit deposit':'Mark as read',row,b.r?'':'go').onclick=()=>{open=b.id;render()};
+      if(b.r)el('button','Back to TBR',row).onclick=()=>save({...b,r:false,dep:0,date:''});
+      el('button','Edit book',row).onclick=()=>{open='e'+b.id;render()};
+      const x=el('button','Remove',row);
+      row.style.flexWrap='wrap';
+      x.onclick=()=>{if(x.textContent=='Remove')x.textContent='Tap to confirm';else remove(b)};
+    }
+  });
+}
+const fail=()=>$('msg').textContent='That change didn’t save. Check your connection and try again.';
+const local=()=>{try{localStorage.setItem('books',JSON.stringify(books))}catch(e){fail()}};
+async function save(b){
+  const {id,...data}=b;
+  if(col){try{await col.doc(id).set(data)}catch(e){return fail()}}
+  const i=books.findIndex(x=>x.id==id);
+  i<0?books.push(b):books[i]=b;
+  if(!col)local();
+  render();
+}
+async function remove(b){
+  if(col){try{await col.doc(b.id).delete()}catch(e){return fail()}}
+  books=books.filter(x=>x.id!=b.id);
+  if(!col)local();
+  render();
+}
+$('add').onsubmit=e=>{
+  e.preventDefault();
+  const t=$('t').value.trim();
+  if(!ready||!t)return;
+  save({id:'b'+Date.now()+Math.floor(Math.random()*1e4),t,a:$('a').value.trim(),f:tab,r:false,dep:0,date:''});
+  e.target.reset();
+};
+(async()=>{
+  render();
+  try{
+    const db=window.claude&&await claude.use('db'),user=db&&await claude.use('user');
+    if(user){
+      col=db.collection('data/users/'+await user.id());
+      col.onSnapshot(s=>{books=s.docs.map(d=>({id:d.id,...d.data()}));ready=true;$('msg').textContent='';if(!open)render()},
+        ()=>$('msg').textContent='Your books couldn’t load. Close the app and open it again.');
+      return;
+    }
+  }catch(e){col=null}
+  try{books=JSON.parse(localStorage.getItem('books'))||[]}catch(e){}
+  ready=true;$('msg').textContent='Books are saved on this device only.';render();
+})();
+</script>
