@@ -78,9 +78,11 @@ function render(){
       const field=(v,n)=>{const i=el('input','',f);i.value=v;i.placeholder=n;i.setAttribute('aria-label',n);return i};
       const t=field(b.t,'Book title'),a=field(b.a,'Author (optional)');
       t.required=true;
+      const k=el('select','',f);k.setAttribute('aria-label','TBR type');
+      el('option','Physical',k).value='p';el('option','Digital',k).value='d';k.value=b.f;
       el('button','Save changes',f,'go');
       const c=el('button','Cancel',f);c.type='button';c.onclick=()=>{open=null;render()};
-      f.onsubmit=e=>{e.preventDefault();const v=t.value.trim();if(!v)return t.focus();open=null;save({...b,t:v,a:a.value.trim()})};
+      f.onsubmit=e=>{e.preventDefault();const v=t.value.trim();if(!v)return t.focus();open=null;save({...b,t:v,a:a.value.trim(),f:k.value})};
       return;
     }
     el('strong',b.t,li);
