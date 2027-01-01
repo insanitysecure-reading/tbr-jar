@@ -6,7 +6,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:light-dark(#eef3f1,#0f1f1d);--card:light-dark(#fff,#172e2a);--ink:light-dark(#14302c,#e6f1ee);--mut:light-dark(#556e69,#9bb5b0);--line:light-dark(#cbd9d5,#2c4a44);--acc:light-dark(#0f6e62,#63cdb9);--on:light-dark(#fff,#08201c);--jar:#f4c95d;--jarink:#2b2205;color-scheme:light dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-:root[data-pal=mono]{--bg:light-dark(#f4f4f4,#000);--card:light-dark(#fff,#181818);--ink:light-dark(#000,#fff);--mut:light-dark(#555,#b5b5b5);--line:light-dark(#ccc,#444);--acc:light-dark(#000,#fff);--on:light-dark(#fff,#000);--jar:light-dark(#222,#eee);--jarink:light-dark(#fff,#000)}
 :root[data-pal=purple]{--bg:light-dark(#f4f0fa,#181226);--card:light-dark(#fff,#251c3a);--ink:light-dark(#28184a,#eee8fa);--mut:light-dark(#665a80,#b4a9cc);--line:light-dark(#dbd1ec,#43355f);--acc:light-dark(#6b3fb5,#b998f5);--on:light-dark(#fff,#1d1033);--jar:#5fd0c5;--jarink:#06302c}
 :root[data-pal=redblue]{--bg:light-dark(#eff3fa,#0d1526);--card:light-dark(#fff,#17223a);--ink:light-dark(#122448,#e8eefb);--mut:light-dark(#54637f,#a5b3d0);--line:light-dark(#ccd6ea,#30405f);--acc:light-dark(#1f4fb8,#8fb0ff);--on:light-dark(#fff,#0b1730);--jar:#b3202e;--jarink:#fff}
 :root[data-theme=light]{color-scheme:light}
@@ -42,7 +41,7 @@ small,p{color:var(--mut)}
 <ul id="list"></ul>
 <div class="row">
 <select id="mode" aria-label="Light or dark mode"><option value="">Automatic</option><option value="light">Light</option><option value="dark">Dark</option></select>
-<select id="pal" aria-label="Color palette"><option value="">Original teal and gold</option><option value="mono">Black and white</option><option value="purple">Purple and teal</option><option value="redblue">Red and blue</option></select>
+<select id="pal" aria-label="Color palette"><option value="">Original teal and gold</option><option value="purple">Purple and teal</option><option value="redblue">Red and blue</option></select>
 </div>
 </main>
 <script>

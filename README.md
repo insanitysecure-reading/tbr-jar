@@ -9,7 +9,7 @@ A simple reading tracker for your phone. Keep your physical and digital TBR list
 - Deposit of $1, $2, $5, $10 or a custom amount for each book read
 - Running jar total and books-read count
 - Light, dark and automatic modes
-- Four color palettes
+- Three color palettes
 
 ## Add it to your phone
 
