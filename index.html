@@ -29,6 +29,7 @@ small,p{color:var(--mut)}
 .row{display:flex;gap:6px;margin-top:8px;align-items:center}
 .row input{flex:1}
 label{margin-right:16px}
+a{color:var(--acc)}
 </style>
 <main>
 <div class="jar">Reading jar<b id="total">$0.00</b><span id="count"></span></div>
@@ -157,6 +158,10 @@ $('add').onsubmit=e=>{
     }
   }catch(e){col=null}
   try{books=JSON.parse(localStorage.getItem('books'))||[]}catch(e){}
-  ready=true;$('msg').textContent='Books are saved on this device only.';render();
+  ready=true;$('msg').textContent='Books are saved only in this browser. There’s no backup, and clearing browser data removes them. ';render();
+  if(location.hostname.endsWith('.github.io')){
+    const l=el('a','Read more',$('msg'));
+    l.href='https://github.com/'+location.hostname.split('.')[0]+'/'+location.pathname.split('/')[1]+'/blob/main/README.md';
+  }
 })();
 </script>
