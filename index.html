@@ -28,6 +28,7 @@ li{background:var(--card);border-left:8px solid var(--acc);border-radius:6px;pad
 small,p{color:var(--mut)}
 .row{display:flex;gap:6px;margin-top:8px;align-items:center}
 .row input{flex:1}
+label{margin-right:16px}
 </style>
 <main>
 <div class="jar">Reading jar<b id="total">$0.00</b><span id="count"></span></div>
@@ -35,6 +36,7 @@ small,p{color:var(--mut)}
 <form id="add">
 <input id="t" placeholder="Book title" required aria-label="Book title">
 <input id="a" placeholder="Author (optional)" aria-label="Author">
+<div id="fmt"><label><input type="checkbox" value="E-book"> E-book</label><label><input type="checkbox" value="Audiobook"> Audiobook</label></div>
 <button class="go" id="addBtn"></button>
 </form>
 <p id="msg" role="status">Loading your books…</p>
@@ -55,6 +57,7 @@ for(const k of ['mode','pal']){
   apply($(k).value);
   $(k).onchange=()=>{apply($(k).value);try{localStorage.setItem(k,$(k).value)}catch(e){}};
 }
+const ticked=box=>[...box.querySelectorAll('input:checked')].map(i=>i.value).join(' and ');
 const money=n=>'$'+n.toFixed(2);
 function el(tag,text,parent,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;parent.append(e);return e}
 function render(){
@@ -66,6 +69,7 @@ function render(){
     const c=books.filter(b=>k=='r'?b.r:!b.r&&b.f==k).length;
     el('button',n+' '+c,$('tabs'),tab==k?'on':'').onclick=()=>{tab=k;open=null;render()}});
   $('add').hidden=tab=='r';
+  $('fmt').hidden=tab!='d';
   $('addBtn').textContent='Add to '+(tab=='d'?'Digital':'Physical')+' TBR';
   const show=books.filter(b=>tab=='r'?b.r:!b.r&&b.f==tab).sort((x,y)=>(y.date||'').localeCompare(x.date||''));
   $('list').textContent='';
@@ -79,13 +83,18 @@ function render(){
       t.required=true;
       const k=el('select','',f);k.setAttribute('aria-label','TBR type');
       el('option','Physical',k).value='p';el('option','Digital',k).value='d';k.value=b.f;
+      const m=el('div','',f);
+      ['E-book','Audiobook'].forEach(n=>{const l=el('label','',m),c=el('input','',l);c.type='checkbox';c.value=n;c.checked=(b.k||'').includes(n);l.append(' '+n)});
+      m.hidden=k.value!='d';
+      k.onchange=()=>{m.hidden=k.value!='d'};
       el('button','Save changes',f,'go');
       const c=el('button','Cancel',f);c.type='button';c.onclick=()=>{open=null;render()};
-      f.onsubmit=e=>{e.preventDefault();const v=t.value.trim();if(!v)return t.focus();open=null;save({...b,t:v,a:a.value.trim(),f:k.value})};
+      f.onsubmit=e=>{e.preventDefault();const v=t.value.trim();if(!v)return t.focus();open=null;save({...b,t:v,a:a.value.trim(),f:k.value,k:k.value=='d'?ticked(m):''})};
       return;
     }
     el('strong',b.t,li);
     el('div',b.a,li);
+    if(b.f=='d'&&b.k)el('small',b.k,el('div','',li));
     if(b.r)el('small',money(b.dep)+' deposited, '+(b.f=='p'?'physical':'digital')+', finished '+b.date,li);
     const row=el('div','',li,'row');
     if(open==b.id){
@@ -133,7 +142,7 @@ $('add').onsubmit=e=>{
   e.preventDefault();
   const t=$('t').value.trim();
   if(!ready||!t)return;
-  save({id:'b'+Date.now()+Math.floor(Math.random()*1e4),t,a:$('a').value.trim(),f:tab,r:false,dep:0,date:''});
+  save({id:'b'+Date.now()+Math.floor(Math.random()*1e4),t,a:$('a').value.trim(),f:tab,k:tab=='d'?ticked($('fmt')):'',r:false,dep:0,date:''});
   e.target.reset();
 };
 (async()=>{
