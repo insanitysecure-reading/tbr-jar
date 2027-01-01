@@ -6,6 +6,7 @@ A simple reading tracker for your phone. Keep your physical and digital TBR list
 
 - Separate Physical and Digital TBR lists
 - Add, edit and remove books
+- Select If e-book or audiobook for Digital TBR lists
 - Deposit of $1, $2, $5, $10 or a custom amount for each book read
 - Running jar total and books-read count
 - Light, dark and automatic modes
